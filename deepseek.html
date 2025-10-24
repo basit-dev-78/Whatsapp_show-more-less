@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WhatsApp Web Clone</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: #111b21;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: 30%;
+            min-width: 300px;
+            background-color: #111b21;
+            border-right: 1px solid #2a3942;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-header {
+            background-color: #202c33;
+            padding: 10px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #6a7175;
+            margin-right: 15px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        .avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .icons {
+            display: flex;
+            color: #aebac1;
+        }
+
+        .icons i {
+            margin-left: 24px;
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .search-container {
+            padding: 8px 10px;
+            background-color: #202c33;
+        }
+
+        .search-box {
+            background-color: #1f2c33;
+            border-radius: 8px;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+        }
+
+        .search-box i {
+            color: #8696a0;
+            margin-right: 12px;
+        }
+
+        .search-box input {
+            background: transparent;
+            border: none;
+            outline: none;
+            color: #d1d7db;
+            width: 100%;
+            font-size: 14px;
+        }
+
+        .chat-list {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .chat-item {
+            display: flex;
+            padding: 12px 16px;
+            border-bottom: 1px solid #222d34;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .chat-item:hover {
+            background-color: #1f2b32;
+        }
+
+        .chat-avatar {
+            width: 49px;
+            height: 49px;
+            border-radius: 50%;
+            background-color: #6a7175;
+            margin-right: 15px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            position: relative;
+        }
+
+        .chat-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .online-indicator {
+            position: absolute;
+            bottom: 2px;
+            right: 2px;
+            width: 12px;
+            height: 12px;
+            background-color: #53bdeb;
+            border: 2px solid #111b21;
+            border-radius: 50%;
+        }
+
+        .chat-info {
+            flex: 1;
+        }
+
+        .chat-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+
+        .chat-name {
+            color: #e9edef;
+            font-size: 17px;
+        }
+
+        .chat-time {
+            color: #8696a0;
+            font-size: 12px;
+        }
+
+        .chat-preview {
+            display: flex;
+            align-items: center;
+        }
+
+        .chat-message {
+            color: #8696a0;
+            font-size: 14px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            max-width: 200px;
+        }
+
+        .status-icon {
+            margin-right: 5px;
+            color: #8696a0;
+        }
+
+        /* Main Chat Area */
+        .chat-area {
+            flex: 1;
+            background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect width="100" height="100" fill="%230c1317"/><path d="M0 0L100 100M100 0L0 100" stroke="%23121a1f" stroke-width="1"/></svg>');
+            background-color: #0c1317;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-header {
+            background-color: #202c33;
+            padding: 10px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .contact-info {
+            display: flex;
+            align-items: center;
+        }
+
+        .contact-name {
+            color: #e9edef;
+            font-size: 16px;
+            margin-left: 15px;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .message {
+            max-width: 65%;
+            padding: 8px 12px;
+            margin-bottom: 10px;
+            border-radius: 7.5px;
+            position: relative;
+            font-size: 14.2px;
+            line-height: 19px;
+        }
+
+        .received {
+            background-color: #202c33;
+            color: #e9edef;
+            align-self: flex-start;
+            border-top-left-radius: 0;
+        }
+
+        .sent {
+            background-color: #005c4b;
+            color: #e9edef;
+            align-self: flex-end;
+            border-top-right-radius: 0;
+        }
+
+        .message-time {
+            text-align: right;
+            font-size: 11px;
+            color: #8696a0;
+            margin-top: 2px;
+        }
+
+        .message-status {
+            margin-left: 5px;
+            font-size: 12px;
+        }
+
+        .message-input {
+            background-color: #202c33;
+            padding: 8px 16px;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-container {
+            flex: 1;
+            background-color: #2a3942;
+            border-radius: 8px;
+            padding: 9px 12px;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-container i {
+            color: #8696a0;
+            margin: 0 8px;
+            cursor: pointer;
+            font-size: 20px;
+        }
+
+        .input-container input {
+            background: transparent;
+            border: none;
+            outline: none;
+            color: #d1d7db;
+            width: 100%;
+            font-size: 15px;
+            padding: 0 8px;
+        }
+
+        .send-button {
+            margin-left: 10px;
+            color: #8696a0;
+            cursor: pointer;
+            font-size: 24px;
+        }
+
+        .attachment-menu {
+            position: relative;
+        }
+
+        .attachment-options {
+            position: absolute;
+            bottom: 50px;
+            left: 0;
+            background-color: #233138;
+            border-radius: 8px;
+            padding: 8px;
+            display: none;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .attachment-options.show {
+            display: block;
+        }
+
+        .attachment-option {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            color: #d1d7db;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        .attachment-option:hover {
+            background-color: #182229;
+        }
+
+        .attachment-option i {
+            margin-right: 15px;
+            font-size: 20px;
+        }
+
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #3d4b52;
+            border-radius: 3px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 900px) {
+            .sidebar {
+                width: 40%;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .sidebar {
+                width: 100%;
+                display: none;
+            }
+            
+            .chat-area {
+                display: none;
+            }
+            
+            .active {
+                display: flex;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <div class="user-info">
+                <div class="avatar">
+                    <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="User Avatar">
+                </div>
+            </div>
+            <div class="icons">
+                <i class="fas fa-users" title="Communities"></i>
+                <i class="fas fa-circle-notch" title="Status"></i>
+                <i class="fas fa-comment-alt" title="New chat"></i>
+                <i class="fas fa-ellipsis-v" title="Menu"></i>
+            </div>
+        </div>
+        
+        <div class="search-container">
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" placeholder="Search or start new chat">
+            </div>
+        </div>
+        
+        <div class="chat-list">
+            <!-- Chat Item 1 -->
+            <div class="chat-item">
+                <div class="chat-avatar">
+                    <img src="https://randomuser.me/api/portraits/women/44.jpg" alt="Sarah Johnson">
+                    <div class="online-indicator"></div>
+                </div>
+                <div class="chat-info">
+                    <div class="chat-header">
+                        <div class="chat-name">Sarah Johnson</div>
+                        <div class="chat-time">10:42 AM</div>
+                    </div>
+                    <div class="chat-preview">
+                        <i class="fas fa-check-double status-icon" style="color: #53bdeb;"></i>
+                        <div class="chat-message">See you tomorrow at the meeting!</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Chat Item 2 -->
+            <div class="chat-item">
+                <div class="chat-avatar">
+                    <img src="https://randomuser.me/api/portraits/men/22.jpg" alt="Mike Williams">
+                </div>
+                <div class="chat-info">
+                    <div class="chat-header">
+                        <div class="chat-name">Mike Williams</div>
+                        <div class="chat-time">Yesterday</div>
+                    </div>
+                    <div class="chat-preview">
+                        <i class="fas fa-check-double status-icon"></i>
+                        <div class="chat-message">Thanks for your help with the project!</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Chat Item 3 -->
+            <div class="chat-item">
+                <div class="chat-avatar">
+                    <i class="fas fa-users" style="font-size: 20px;"></i>
+                </div>
+                <div class="chat-info">
+                    <div class="chat-header">
+                        <div class="chat-name">Family Group</div>
+                        <div class="chat-time">Yesterday</div>
+                    </div>
+                    <div class="chat-preview">
+                        <div class="chat-message">Mom: Don't forget to call grandma today</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Chat Item 4 -->
+            <div class="chat-item">
+                <div class="chat-avatar">
+                    <i class="fas fa-users" style="font-size: 20px;"></i>
+                </div>
+                <div class="chat-info">
+                    <div class="chat-header">
+                        <div class="chat-name">Work Team</div>
+                        <div class="chat-time">Wednesday</div>
+                    </div>
+                    <div class="chat-preview">
+                        <div class="chat-message">Alex: The presentation is ready for review</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Chat Item 5 -->
+            <div class="chat-item">
+                <div class="chat-avatar">
+                    <img src="https://randomuser.me/api/portraits/women/68.jpg" alt="Emma Davis">
+                    <div class="online-indicator"></div>
+                </div>
+                <div class="chat-info">
+                    <div class="chat-header">
+                        <div class="chat-name">Emma Davis</div>
+                        <div class="chat-time">Tuesday</div>
+                    </div>
+                    <div class="chat-preview">
+                        <i class="fas fa-check status-icon"></i>
+                        <div class="chat-message">Did you watch the new episode?</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Main Chat Area -->
+    <div class="chat-area">
+        <div class="chat-header">
+            <div class="contact-info">
+                <div class="avatar">
+                    <img src="https://randomuser.me/api/portraits/women/44.jpg" alt="Sarah Johnson">
+                </div>
+                <div class="contact-name">Sarah Johnson</div>
+            </div>
+            <div class="icons">
+                <i class="fas fa-video" title="Video call"></i>
+                <i class="fas fa-phone" title="Voice call"></i>
+                <i class="fas fa-ellipsis-v" title="Menu"></i>
+            </div>
+        </div>
+        
+        <div class="chat-messages">
+            <!-- Received Message -->
+            <div class="message received">
+                Hey there! How are you doing?
+                <div class="message-time">10:30 AM</div>
+            </div>
+            
+            <!-- Sent Message -->
+            <div class="message sent">
+                I'm good, thanks! Just finished my work for the day.
+                <div class="message-time">10:31 AM <span class="message-status"><i class="fas fa-check-double" style="color: #53bdeb;"></i></span></div>
+            </div>
+            
+            <!-- Received Message -->
+            <div class="message received">
+                That's great! Are we still meeting tomorrow for lunch?
+                <div class="message-time">10:32 AM</div>
+            </div>
+            
+            <!-- Sent Message -->
+            <div class="message sent">
+                Definitely! 12:30 at our usual place?
+                <div class="message-time">10:33 AM <span class="message-status"><i class="fas fa-check-double" style="color: #53bdeb;"></i></span></div>
+            </div>
+            
+            <!-- Received Message -->
+            <div class="message received">
+                Perfect! I'll see you then 😊
+                <div class="message-time">10:34 AM</div>
+            </div>
+            
+            <!-- Sent Message -->
+            <div class="message sent">
+                Looking forward to it!
+                <div class="message-time">10:35 AM <span class="message-status"><i class="fas fa-check-double" style="color: #53bdeb;"></i></span></div>
+            </div>
+        </div>
+        
+        <div class="message-input">
+            <div class="input-container">
+                <div class="attachment-menu">
+                    <i class="fas fa-paperclip" id="attachment-toggle"></i>
+                    <div class="attachment-options" id="attachment-options">
+                        <div class="attachment-option">
+                            <i class="fas fa-image" style="color: #45b884;"></i>
+                            <span>Photos & Videos</span>
+                        </div>
+                        <div class="attachment-option">
+                            <i class="fas fa-file" style="color: #45b884;"></i>
+                            <span>Document</span>
+                        </div>
+                        <div class="attachment-option">
+                            <i class="fas fa-camera" style="color: #45b884;"></i>
+                            <span>Camera</span>
+                        </div>
+                    </div>
+                </div>
+                <i class="far fa-grin"></i>
+                <input type="text" placeholder="Type a message">
+            </div>
+            <div class="send-button">
+                <i class="fas fa-microphone" id="microphone-icon"></i>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Simple functionality to show message when input is submitted
+        document.addEventListener('DOMContentLoaded', function() {
+            const messageInput = document.querySelector('.input-container input');
+            const sendButton = document.querySelector('.send-button');
+            const chatMessages = document.querySelector('.chat-messages');
+            const microphoneIcon = document.getElementById('microphone-icon');
+            const attachmentToggle = document.getElementById('attachment-toggle');
+            const attachmentOptions = document.getElementById('attachment-options');
+            
+            let isRecording = false;
+            
+            function sendMessage() {
+                const messageText = messageInput.value.trim();
+                if (messageText) {
+                    const messageElement = document.createElement('div');
+                    messageElement.className = 'message sent';
+                    
+                    const now = new Date();
+                    const timeString = now.getHours() + ':' + (now.getMinutes() < 10 ? '0' : '') + now.getMinutes();
+                    
+                    messageElement.innerHTML = `
+                        ${messageText}
+                        <div class="message-time">${timeString} <span class="message-status"><i class="fas fa-check-double" style="color: #53bdeb;"></i></span></div>
+                    `;
+                    
+                    chatMessages.appendChild(messageElement);
+                    messageInput.value = '';
+                    
+                    // Change icon back to microphone
+                    microphoneIcon.className = 'fas fa-microphone';
+                    isRecording = false;
+                    
+                    // Scroll to bottom
+                    chatMessages.scrollTop = chatMessages.scrollHeight;
+                    
+                    // Simulate a reply after a short delay
+                    setTimeout(() => {
+                        const replyElement = document.createElement('div');
+                        replyElement.className = 'message received';
+                        replyElement.innerHTML = `
+                            Thanks for your message! I'll reply soon.
+                            <div class="message-time">${timeString}</div>
+                        `;
+                        chatMessages.appendChild(replyElement);
+                        chatMessages.scrollTop = chatMessages.scrollHeight;
+                    }, 1000);
+                }
+            }
+            
+            // Toggle attachment menu
+            attachmentToggle.addEventListener('click', function() {
+                attachmentOptions.classList.toggle('show');
+            });
+            
+            // Click outside to close attachment menu
+            document.addEventListener('click', function(e) {
+                if (!attachmentToggle.contains(e.target) && !attachmentOptions.contains(e.target)) {
+                    attachmentOptions.classList.remove('show');
+                }
+            });
+            
+            // Toggle between microphone and send icon
+            messageInput.addEventListener('input', function() {
+                if (this.value.trim() !== '') {
+                    microphoneIcon.className = 'fas fa-paper-plane';
+                    isRecording = false;
+                } else {
+                    microphoneIcon.className = 'fas fa-microphone';
+                }
+            });
+            
+            // Send message on button click
+            sendButton.addEventListener('click', function() {
+                if (messageInput.value.trim() !== '') {
+                    sendMessage();
+                } else if (!isRecording) {
+                    // Start "recording" - visual change only
+                    microphoneIcon.style.color = '#f15c6d';
+                    isRecording = true;
+                } else {
+                    // Stop "recording"
+                    microphoneIcon.style.color = '#8696a0';
+                    isRecording = false;
+                }
+            });
+            
+            // Send message on Enter key
+            messageInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    sendMessage();
+                }
+            });
+            
+            // Make chat items clickable
+            const chatItems = document.querySelectorAll('.chat-item');
+            chatItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    // In a real app, this would load the chat
+                    chatItems.forEach(i => i.style.backgroundColor = '');
+                    this.style.backgroundColor = '#1f2b32';
+                });
+            });
+        });
+    </script>
+</body>
+</html>

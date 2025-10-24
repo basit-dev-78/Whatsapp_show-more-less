@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WhatsApp Chatbot with Show More / Less</title>
+  <style>
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      background-color: #e5ddd5;
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    .chat-header {
+      background-color: #075e54;
+      color: white;
+      padding: 15px;
+      font-weight: bold;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Chat Body */
+    .chat-body {
+      flex: 1;
+      background-color: #efeae2;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    /* Message Bubbles */
+    .message {
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin: 8px 0;
+      max-width: 70%;
+      line-height: 1.4;
+      position: relative;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+      animation: fadeIn 0.3s ease;
+      word-wrap: break-word;
+      font-size: 15px;
+    }
+
+    .user {
+      background-color: #dcf8c6;
+      align-self: flex-end;
+      border-radius: 12px 12px 0 12px;
+    }
+
+    .bot {
+      background-color: #fff;
+      align-self: flex-start;
+      border-radius: 12px 12px 12px 0;
+    }
+
+    /* Chat Input Area */
+    .chat-input {
+      display: flex;
+      padding: 10px;
+      background-color: #f0f0f0;
+      align-items: center;
+      border-top: 1px solid #ccc;
+    }
+
+    .chat-input input {
+      flex: 1;
+      padding: 10px 15px;
+      border: none;
+      border-radius: 25px;
+      outline: none;
+      font-size: 15px;
+    }
+
+    .chat-input button {
+      background-color: #075e54;
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      margin-left: 10px;
+      cursor: pointer;
+      font-size: 16px;
+      transition: 0.3s;
+    }
+
+    .chat-input button:hover {
+      background-color: #128c7e;
+    }
+
+    /* Show More / Less Buttons */
+    .message button {
+      background: none;
+      border: none;
+      color: #075e54;
+      font-weight: bold;
+      margin-left: 5px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .message button:hover {
+      color: #128c7e;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(5px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <div class="chat-header">
+    <img
+      src="https://cdn-icons-png.flaticon.com/512/847/847969.png"
+      alt="User"
+      width="35"
+      height="35"
+      style="border-radius: 50%"
+    />
+    <span>Basit 💬</span>
+  </div>
+
+  <!-- Chat Body -->
+  <div class="chat-body" id="chatBody"></div>
+
+  <!-- Input Section -->
+  <div class="chat-input">
+    <input type="text" id="messageInput" placeholder="Type a message..." />
+    <button onclick="sendMessage()">➤</button>
+  </div>
+
+  <script>
+    const replies = {
+      hi: "Hello! 👋",
+      hello: "Hey there! How’s your day going?",
+      "how are you": "I'm just a bunch of code, but I feel fantastic! 😎",
+      "who are you": "I'm your friendly chat bot, always here to talk 💬",
+      "what is your name": "You can call me ChatBot, Basit’s digital buddy 🤖",
+      "bye": "Goodbye! 👋 Take care of yourself.",
+      "thank you": "You're most welcome! 😇",
+      "what are you doing":
+        "Just sitting here waiting for your messages, like a loyal friend 😅",
+    };
+
+    function sendMessage() {
+      const input = document.getElementById("messageInput");
+      const text = input.value.trim();
+      if (text === "") return;
+
+      addMessage(text, "user");
+      input.value = "";
+
+      setTimeout(() => {
+        botReply(text);
+      }, 700);
+    }
+
+    function addMessage(text, sender) {
+      const chatBody = document.getElementById("chatBody");
+      const msgDiv = document.createElement("div");
+      msgDiv.classList.add("message", sender);
+
+      if (text.length > 60) {
+        msgDiv.innerHTML =
+          text.slice(0, 60) +
+          "..." +
+          `<button onclick="showMore(this, '${text.replace(/'/g, "\\'")}')">Show More</button>`;
+      } else {
+        msgDiv.textContent = text;
+      }
+
+      chatBody.appendChild(msgDiv);
+      chatBody.scrollTop = chatBody.scrollHeight;
+    }
+
+    function botReply(userText) {
+      const text = userText.toLowerCase();
+      let reply = "Hmm... I didn’t quite catch that 😅";
+
+      for (let key in replies) {
+        if (text.includes(key)) {
+          reply = replies[key];
+          break;
+        }
+      }
+
+      // Simulate longer replies occasionally
+      if (reply.length > 60) {
+        reply =
+          reply.slice(0, 60) +
+          "..." +
+          `<button onclick="showMore(this, '${reply.replace(/'/g, "\\'")}')">Show More</button>`;
+      }
+
+      const chatBody = document.getElementById("chatBody");
+      const botMsg = document.createElement("div");
+      botMsg.classList.add("message", "bot");
+      botMsg.innerHTML = reply;
+
+      chatBody.appendChild(botMsg);
+      chatBody.scrollTop = chatBody.scrollHeight;
+    }
+
+    function showMore(btn, fullText) {
+      btn.parentElement.innerHTML =
+        fullText + `<button onclick="showLess(this)">Show Less</button>`;
+    }
+
+    function showLess(btn) {
+      const fullText = btn.parentElement.textContent;
+      const shortText = fullText.slice(0, 60);
+      btn.parentElement.innerHTML =
+        shortText +
+        "..." +
+        `<button onclick="showMore(this, '${fullText.replace(/'/g, "\\'")}')">Show More</button>`;
+    }
+  </script>
+</body>
+</html>
